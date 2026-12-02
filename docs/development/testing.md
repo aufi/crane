@@ -2,7 +2,7 @@
 
 ## Cluster-free checks
 
-### Running Tests
+Run these commands from the repository root:
 
 ```bash
 # Build all packages and write ./crane
@@ -13,9 +13,6 @@ make test-unit
 
 # Compile every E2E suite without running tests or benchmarks
 make test-e2e-compile
-
-# Check tracked Go formatting without rewriting files
-make fmt-check
 
 # Specific package
 go test ./internal/transform/...
@@ -38,8 +35,8 @@ Use `GO_TEST_ARGS` for flags such as `-v`, `-race`, or `-count=1`. Set `GO`
 to select another Go executable. Set `COVERAGE_PROFILE` to enable coverage;
 `COVERAGE_MODE` defaults to `atomic`.
 
-The format check can report existing differences outside the changed files.
-Report those separately and format only files belonging to the task.
+The shared targets require GNU Make, Bash, and the Go version in `go.mod`.
+They do not require a kubeconfig, live clusters, or `k8sdeploy`.
 
 ### Test Conventions
 
@@ -102,17 +99,6 @@ e2e-tests/
 └── utils/                  # Helper utilities
 ```
 
-### Compiling E2E suites
-
-From the repository root:
-
-```bash
-make test-e2e-compile
-```
-
-This compiles all packages below `e2e-tests/tests/` with test and benchmark
-execution disabled. It does not validate cluster behavior.
-
 ### Running E2E tests
 
 From the repository root, install the Ginkgo CLI version declared in `go.mod`
@@ -131,24 +117,40 @@ ginkgo version
 ```
 
 Live E2E tests require running Kubernetes clusters, `kubectl`, `k8sdeploy`,
-and the configured kubeconfig contexts. The example below uses `src` and
-`tgt` for admin contexts and `src-dev` and `tgt-dev` for non-admin contexts.
-Replace these names and binary paths with those available in your environment.
-The default suite mode requires non-admin contexts for namespace-admin scenarios:
+and the configured kubeconfig contexts. The default suite mode requires
+non-admin contexts for namespace-admin scenarios. See the
+[E2E guide](../../e2e-tests/README.md#running-the-tests) for full-suite and
+tier runs, suite flags, and scenario-specific plugin and transfer settings.
+
+### Run a focused Ginkgo spec
+
+From the repository root, select the test file and derive the suite directory
+from its path. `--fail-on-empty` fails if the filter selects no specs. Replace
+`TEST_FILE`, the context names, and the binary paths for your scenario. This
+example uses `src` and `tgt` for admin contexts and `src-dev` and `tgt-dev`
+for non-admin contexts.
+
+Use clusters containing only disposable test workloads. During cleanup this
+example deletes the `mta-810-configmap` namespace on both source and target,
+including any resources already present there. Before running it, verify that
+the namespace does not exist on either cluster.
 
 ```bash
-ginkgo run -v --recurse e2e-tests/tests -- \
+TEST_FILE=e2e-tests/tests/tier0/mta_810_configmap_test.go
+TEST_SUITE="$(dirname "$TEST_FILE")"
+test -f "$TEST_FILE" && ginkgo run -v --fail-on-empty --focus-file="$TEST_FILE" "$TEST_SUITE" -- \
   --k8sdeploy-bin=/path/to/k8sdeploy \
   --crane-bin="$PWD/crane" \
   --source-context=src \
   --target-context=tgt \
   --source-nonadmin-context=src-dev \
-  --target-nonadmin-context=tgt-dev
+  --target-nonadmin-context=tgt-dev \
+  --verbose-logs
 ```
 
-See the [E2E guide](../../e2e-tests/README.md) for non-admin contexts,
-plugin flags, indirect transfer settings, and focused execution. The
-[Crane E2E skill](crane-e2e-skill.md) documents the agent workflow for these tests.
+Check the specific spec's result in the Ginkgo output. A skipped spec is not
+live coverage, even when the command succeeds. See [Using the Crane E2E skill](crane-e2e-skill.md)
+for how to request or review E2E work.
 
 ### Golden Manifests
 
@@ -169,8 +171,6 @@ Follow existing patterns in `e2e-tests/tests/`:
 - Live direct and indirect PR tests use `e2e-pr-tester.yaml` and
   `e2e-indirect-pr-tester.yaml`. Main-branch and nightly suites use
   `run-e2e-tier0-tests.yml` and `run-e2e-tier1-tests.yml`.
-- `make fmt-check` is available locally. It is not a required CI step while
-  the repository has existing formatting differences.
 
 ## Test Coverage
 

@@ -10,53 +10,17 @@ Thank you for your interest in contributing to Crane! This guide will help you g
    cd crane
    ```
 
-2. Run the cluster-free checks from the repository root:
-    ```bash
-    make build
-    make test-unit
-    make test-e2e-compile
-    make fmt-check
-    ```
-
-3. Run focused live E2E tests when their cluster and tool prerequisites are
-   available. See the [E2E guide](e2e-tests/README.md).
-
-4. Submit a pull request
+2. Follow the [testing guide](docs/development/testing.md) for cluster-free
+   checks and any applicable live E2E tests.
+3. Submit a pull request.
 
 ## Prerequisites
 
 - **Go** 1.25+ (see `go.mod` for exact version)
-- **GNU Make, Bash 4.4+, and Git** for the shared verification commands
+- **GNU Make and Bash** for the shared verification commands
 - **kubectl** (for deploying output to clusters and for `crane validate` with live cluster mode)
 - **Docker** (optional, for container-based testing)
 - **k8sdeploy** and source/target Kubernetes contexts for live E2E testing
-
-The build, unit tests, E2E compilation, and format check do not require a
-kubeconfig, running clusters, or `k8sdeploy`. Go may download module dependencies.
-
-## Verification commands
-
-| Command | Purpose |
-| --- | --- |
-| `make build` | Build all packages and write the `./crane` binary |
-| `make test-unit` | Test all packages except the live `e2e-tests/tests/` subtree, including E2E config, framework, and utility packages |
-| `make test-e2e-compile` | Compile every E2E suite without running tests or benchmarks |
-| `make fmt-check` | Check tracked Go files without rewriting them |
-
-An unqualified `go test ./...` also runs the live Ginkgo suites. Use
-`make test-unit` for cluster-free checks. Run a specific unit package directly
-when useful, for example `go test ./internal/transform/...`.
-
-The targets accept `GO` to select the Go executable and `GO_TEST_ARGS` for
-test flags. For the same unit coverage settings as CI, use:
-
-```bash
-make test-unit GO_TEST_ARGS=-v COVERAGE_PROFILE=coverage.out COVERAGE_MODE=atomic
-go tool cover -func=coverage.out
-```
-
-`make fmt-check` can report pre-existing formatting differences. Format the
-files changed by your task and report unrelated differences separately.
 
 ## Development Setup
 
@@ -116,10 +80,8 @@ The validator also accepts `:warning:`, `:sparkles:`, and `:ghost:`.
 
 **Before submitting:**
 
-- [ ] Code compiles: `make build`
-- [ ] Cluster-free unit tests pass: `make test-unit`
-- [ ] E2E packages compile: `make test-e2e-compile`
-- [ ] Formatting checked: `make fmt-check`, with unrelated existing differences reported
+- [ ] The [cluster-free checks](docs/development/testing.md#cluster-free-checks) pass
+- [ ] Changed Go files are formatted with `gofmt`
 - [ ] Error messages are informative
 - [ ] No unnecessary refactoring in the same PR
 - [ ] Backward compatible (or documented breaking change)
@@ -130,7 +92,7 @@ The validator also accepts `:warning:`, `:sparkles:`, and `:ghost:`.
 - Bug fixes should include regression tests when possible
 - Use table-driven tests for multiple scenarios
 - Test files: `*_test.go` in the same package
-- E2E tests: `e2e-tests/`; compile with `make test-e2e-compile` and execute with the required cluster setup
+- Live E2E suites are under `e2e-tests/tests/`
 
 See [Testing Guide](docs/development/testing.md) for detailed testing documentation.
 

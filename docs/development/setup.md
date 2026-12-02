@@ -5,7 +5,7 @@
 | Tool | Version | Purpose |
 |------|---------|---------|
 | Go | 1.25+ (see `go.mod`) | Building and cluster-free testing |
-| GNU Make, Bash 4.4+, Git | Available on the development host | Shared verification commands |
+| GNU Make and Bash | Available on the development host | Shared verification commands |
 | kubectl | Latest stable | Deploying output to clusters; not required for `crane apply` (kustomize is embedded) |
 | Docker | Latest stable | Container-based testing (optional) |
 | kind or minikube | Latest stable | Local Kubernetes clusters for E2E tests |
@@ -41,36 +41,12 @@ sudo mv crane /usr/local/bin/
 
 ### Run Tests
 
-```bash
-# All cluster-free unit tests
-make test-unit
-
-# Specific package
-go test ./internal/transform/...
-
-# With verbose output
-make test-unit GO_TEST_ARGS=-v
-
-# With race detection
-make test-unit GO_TEST_ARGS=-race
-
-# Compile all E2E suites without running tests or benchmarks
-make test-e2e-compile
-
-# Unit coverage using the same settings as CI
-make test-unit GO_TEST_ARGS=-v COVERAGE_PROFILE=coverage.out COVERAGE_MODE=atomic
-```
-
-The shared unit command excludes only the live `e2e-tests/tests/` subtree;
-it includes E2E config, framework, and utility packages. An unqualified
-`go test ./...` also executes live suites and is not a cluster-free check.
+See the [testing guide](testing.md) for cluster-free checks, coverage, and
+live E2E commands.
 
 ### Format Code
 
 ```bash
-# Check tracked Go files without modifying them
-make fmt-check
-
 # Format the files changed by your task
 gofmt -w path/to/changed.go
 ```
@@ -86,7 +62,7 @@ Internal packages in `internal/` contain the business logic. Commands are thin w
 Live E2E execution needs source and target Kubernetes clusters, valid contexts,
 `kubectl`, and `k8sdeploy`. See the [E2E guide](../../e2e-tests/README.md)
 for suite flags and scenario-specific dependencies. The build and cluster-free
-checks above do not require this setup.
+checks do not require this setup.
 
 ### Using kind
 

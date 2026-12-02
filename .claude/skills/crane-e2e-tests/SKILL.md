@@ -171,9 +171,9 @@ the affected scenario's live validation explicitly incomplete.
 
 ## Establish what actually ran
 
-Use the shared checks in `docs/development/testing.md` and the focused Ginkgo
-command in `docs/development/crane-e2e-skill.md#verification-commands`. Keep
-build/unit results, suite compilation, and live execution separate.
+Use the [shared checks](../../../docs/development/testing.md#cluster-free-checks)
+and the [focused Ginkgo command](../../../docs/development/testing.md#run-a-focused-ginkgo-spec).
+Keep build/unit results, suite compilation, and live execution separate.
 
 For live validation, inspect the Ginkgo output or test report for the intended
 spec, a non-zero executed-spec count, and its passed/failed/skipped result.
